@@ -2,6 +2,7 @@ from drafter import *
 from dataclasses import dataclass
 from datetime import date, datetime
 
+set_website_style("sakura")
 set_website_title("Assignment tracker")
 set_site_information(
     author="Jackson Vogeley",
@@ -89,14 +90,24 @@ def get_recommendation(state):
     return unfinished[0]
 
 
-def navigation_buttons():
-    return [
-        Button("Dashboard", "to_dashboard"),
-        Button("All Assignments", "all_assignments"),
-        Button("Incomplete Assignments", "show_uncomplete"),
-        Button("Add Assignment", "add_assignment"),
-        "\n"
-    ]
+def navigation_buttons(current_page):
+    buttons = []
+
+    if current_page != "dashboard":
+        buttons.append(Button("Dashboard", "to_dashboard"))
+
+    if current_page != "assignments":
+        buttons.append(Button("All Assignments", "all_assignments"))
+
+    if current_page != "incomplete":
+        buttons.append(Button("Incomplete Assignments", "show_uncomplete"))
+
+    if current_page != "add":
+        buttons.append(Button("Add Assignment", "add_assignment"))
+
+    buttons.append("\n")
+
+    return buttons
 
 
 # -----------------------------------
@@ -121,7 +132,7 @@ def to_dashboard(state: State) -> Page:
         HorizontalRule()
     ]
 
-    content.extend(navigation_buttons())
+    content.extend(navigation_buttons("dashboard"))
 
     content.append(Header("Your Assignments"))
 
@@ -129,7 +140,7 @@ def to_dashboard(state: State) -> Page:
         content.append("You have not added any assignments yet.\n")
     else:
         content.append(
-            "Total assignments:" + str(len(state.assignments)) + "\n"
+            "Total assignments: " + str(len(state.assignments)) + "\n"
         )
 
         upcoming = sorted_assignments(state)
@@ -185,7 +196,7 @@ def all_assignments(state: State) -> Page:
         HorizontalRule()
     ]
 
-    content.extend(navigation_buttons())
+    content.extend(navigation_buttons("assignments"))
 
     assignments = sorted_assignments(state)
 
@@ -264,7 +275,7 @@ def add_assignment(state: State) -> Page:
         HorizontalRule()
     ]
 
-    content.extend(navigation_buttons())
+    content.extend(navigation_buttons("add"))
 
     content.extend([
         "Assignment name:",
@@ -421,7 +432,7 @@ def show_uncomplete(state: State) -> Page:
         HorizontalRule()
     ]
 
-    content.extend(navigation_buttons())
+    content.extend(navigation_buttons("incomplete"))
 
     found_assignment = False
 
